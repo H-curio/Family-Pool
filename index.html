@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Family - Pool — Tu Solución Integral</title>
+    <meta name="description" content="Construcción de piscinas de acero, lámina armada y césped sintético en Sevilla.">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏊</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- Contenedor principal donde inyectaremos toda la página -->
+    <div id="app"></div>
+
+    <script>
+        // ========== CONFIGURACIÓN INICIAL Y VARIABLES GLOBALES ==========
+
+        // Definimos variables CSS como un objeto para reutilizar colores y estilos
+        const cssVars = {
+            '--primary': '#00b4d8',      // Azul claro (para botones principales)
+            '--secondary': '#00c853',     // Verde (para WhatsApp)
+            '--accent': '#ff9f1c',         // Naranja (para subrayados)
+            '--dark': '#1e3a8a',           // Azul oscuro (para fondo de header y footer)
+            '--light': '#f0f9ff',          // Azul muy claro (fondo general)
+            '--white': '#ffffff',
+            '--gray-light': '#f8f9fa',
+            '--gray': '#6c757d',
+            '--shadow': '0 4px 20px rgba(0, 0, 0, 0.08)',
+            '--shadow-hover': '0 12px 30px rgba(0, 0, 0, 0.15)',
+            '--transition': 'all 0.3s ease',
+            '--border-radius': '16px',
+            '--border-radius-sm': '8px',
+        };
+
+        // ========== FUNCIONES DE UTILIDAD PARA CREAR ELEMENTOS ==========
+
+        /**
+         * Función auxiliar para crear elementos HTML de forma dinámica.
+         * @param {string} tag - Etiqueta HTML (ej. 'div', 'a', 'h1').
+         * @param {Object} options - Opciones para configurar el elemento.
+         * @returns {HTMLElement} - Elemento creado.
+         */
+        function createElement(tag, options = {}) {
+            const element = document.createElement(tag);
+            if (options.classes) element.classList.add(...options.classes);
+            if (options.id) element.id = options.id;
+            if (options.text) element.textContent = options.text;
+            if (options.html) element.innerHTML = options.html;
+            if (options.parent) options.parent.appendChild(element);
+            if (options.attributes) {
+                for (let [key, value] of Object.entries(options.attributes)) {
+                    element.setAttribute(key, value);
+                }
+            }
+            return element;
+        }
+
+        // ========== CREACIÓN DEL ESTILO GLOBAL (CSS DINÁMICO) ==========
+
+        // Creamos una etiqueta <style> y le añadimos los estilos base
+        const style = document.createElement('style');
+        let cssString = `
+            :root { `;
+        for (let [key, value] of Object.entries(cssVars)) {
+            cssString += `${key}: ${value}; `;
+        }
+        cssString += ` }
+            /* Estilos globales */
+            * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+            body { background: var(--light); color: var(--dark); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+            .container { width: 90%; max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+            .animate-on-scroll { opacity: 0; transform: translateY(30px); transition: opacity 0.8s ease, transform 0.8s ease; }
+            .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+            @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+            @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+        `;
+        style.textContent = cssString;
+        document.head.appendChild(style);
+
+        // ========== CREACIÓN DINÁMICA DE LA PÁGINA ==========
+
+        // Contenedor principal
+        const app = document.getElementById('app');
+
+        // ========== 1. ENCABEZADO (NAVIGATION BAR) ==========
+
+        // Creamos el nav (barra de navegación fija en la parte superior)
+        const nav = createElement('nav', { classes: ['nav'], parent: app });
+        const navLogo = createElement('div', { classes: ['nav-logo'], text: 'Family - Pool', parent: nav });
+
+        // Botón de menú hamburguesa (visible solo en móvil)
+        const menuToggle = createElement('div', { classes: ['menu-toggle'], parent: nav });
+        for (let i = 0; i < 3; i++) {
+            createElement('div', { parent: menuToggle }); // Tres líneas del menú
+        }
+
+        // Enlaces de navegación
+        const navLinks = createElement('div', { classes: ['nav-links'], parent: nav });
+        const linksData = [
+            { href: '#inicio', text: 'Inicio' },
+            { href: '#servicios', text: 'Servicios' },
+            { href: '#reseñas', text: 'Reseñas' },
+            { href: '#contacto', text: 'Contacto' }
+        ];
+
+        linksData.forEach(linkData => {
+            const link = createElement('a', {
+                classes: ['nav-link'],
+                text: linkData.text,
+                attributes: { href: linkData.href }
+            });
+            navLinks.appendChild(link);
+        });
+
+        // ========== 2. HERO SECTION (BANNER CON PASARELA DE IMÁGENES) ==========
+
+        const hero = createElement('header', { classes: ['hero'], id: 'inicio', parent: app });
+        const heroSlider = createElement('div', { classes: ['hero-slider'], id: 'heroSlider', parent: hero });
+
+        // Datos de las diapositivas del slider
+        const slidesData = [
+            { img: 'img/videopi.webp', title: '¡Hola! Bienvenido a Piscinas & Jardines', subtitle: 'Tu amigo profesional en Sevilla para piscinas de acero, lámina armada y césped sintético.' },
+            { img: 'img/inicio.jpg', title: 'Construcción de Piscinas de Acero', subtitle: 'Estructura ultra resistente, instalación rápida y durabilidad garantizada.' },
+            { img: 'img/lado.jpg', title: 'Piscinas de Lámina Armada', subtitle: 'Diseño 100% personalizable y acabado suave y seguro.' },
+            { img: 'img/fondo.jpg', title: 'Césped Sintético Premium', subtitle: 'Sin riego ni poda, resistente al sol y lluvia, sensación natural al caminar.' }
+        ];
+
+        // Crear cada diapositiva
+        slidesData.forEach((slideData, index) => {
+            const slide = createElement('div', { classes: ['hero-slide'], parent: heroSlider });
+            slide.style.backgroundImage = `url('${slideData.img}')`;
+            const content = createElement('div', { classes: ['hero-content'], parent: slide });
+            createElement('h1', { classes: ['hero-title'], text: slideData.title, parent: content });
+            createElement('p', { classes: ['hero-subtitle'], text: slideData.subtitle, parent: content });
+        });
+
+        // Controles del slider (puntos y flechas)
+        const sliderDots = createElement('div', { classes: ['slider-controls'], id: 'sliderDots', parent: hero });
+        const sliderPrev = createElement('div', { classes: ['slider-arrow', 'slider-prev'], id: 'sliderPrev', parent: hero });
+        sliderPrev.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        const sliderNext = createElement('div', { classes: ['slider-arrow', 'slider-next'], id: 'sliderNext', parent: hero });
+        sliderNext.innerHTML = '<i class="fas fa-chevron-right"></i>';
+
+        // ========== 3. MAIN CONTENT (SECCIÓN PRINCIPAL: SERVICIOS) ==========
+
+        const main = createElement('main', { classes: ['main-content'], id: 'servicios', parent: app });
+        const leftColumn = createElement('div', { classes: ['left-column'], parent: main });
+        const rightColumn = createElement('div', { classes: ['right-column'], parent: main });
+
+        // Sección "¿Qué hacemos?"
+        const welcomeSection = createElement('section', { classes: ['welcome-section'], parent: leftColumn });
+        createElement('h3', { text: '¿Qué hacemos?', parent: welcomeSection });
+        createElement('p', { text: 'Somos tu socio de confianza en Sevilla para la construcción y reforma de piscinas. Nos especializamos en tres áreas clave: piscinas de acero, piscinas de lámina armada y colocación de césped sintético. Nuestra misión es transformar tu espacio exterior en un oasis de relajación y disfrute, con la máxima calidad y atención al detalle.', parent: welcomeSection });
+
+        // Sección "Nuestro Proceso"
+        createElement('section', { classes: ['section-title'], text: 'Nuestro Proceso', parent: leftColumn });
+        const processSteps = createElement('div', { classes: ['process-steps'], parent: leftColumn });
+        const processStepsData = [
+            { number: '1', title: 'Consulta', desc: 'Visita técnica y presupuesto claro.' },
+            { number: '2', title: 'Proyecto', desc: 'Diseño y planificación detallada.' },
+            { number: '3', title: 'Ejecución', desc: 'Equipo profesional y control de calidad.' },
+            { number: '4', title: 'Entrega', desc: 'Revisión, garantía y mantenimiento.' }
+        ];
+
+        processStepsData.forEach(stepData => {
+            const step = createElement('div', { classes: ['process-step'], parent: processSteps });
+            createElement('div', { classes: ['process-number'], text: stepData.number, parent: step });
+            createElement('div', { classes: ['process-title'], text: stepData.title, parent: step });
+            createElement('div', { classes: ['process-desc'], text: stepData.desc, parent: step });
+        });
+
+        // Servicios (tarjetas)
+        const servicesData = [
+            { img: 'img/card-acero.webp', alt: 'Piscina de Acero', title: 'Piscinas de Acero', features: ['Estructura ultra resistente', 'Instalación rápida (7-10 días)', 'Ideal para terrenos complejos'] },
+            { img: 'img/card-lamina.webp', alt: 'Piscinas de Lámina Armada', title: 'Piscinas de Lámina Armada', features: ['Diseño 100% personalizable', 'Acabado suave y seguro', 'Efecto espejo espectacular'] },
+            { img: 'img/card-cesped.webp', alt: 'Césped Sintético Premium', title: 'Césped Sintético Premium', features: ['Sin riego ni poda', 'Resistente al sol y lluvia', 'Sensación natural al caminar'] }
+        ];
+
+        servicesData.forEach(serviceData => {
+            const serviceCard = createElement('div', { classes: ['service-card'], parent: rightColumn });
+            const imgPlaceholder = createElement('div', { classes: ['service-image-placeholder'], parent: serviceCard });
+            const img = createElement('img', { attributes: { src: serviceData.img, alt: serviceData.alt } });
+            imgPlaceholder.appendChild(img);
+            const serviceContent = createElement('div', { classes: ['service-content'], parent: serviceCard });
+            createElement('h3', { text: serviceData.title, parent: serviceContent });
+            const ul = createElement('ul', { parent: serviceContent });
+            serviceData.features.forEach(feature => {
+                const li = createElement('li', { parent: ul });
+                li.innerHTML = `✓ ${feature}`;
+            });
+        });
+
+        // ========== 4. TESTIMONIALS SECTION (RESEÑAS) ==========
+
+        const testimonialsSection = createElement('section', { classes: ['testimonials-section'], id: 'reseñas', parent: app });
+        const testimonialsContainer = createElement('div', { classes: ['container'], parent: testimonialsSection });
+        createElement('h2', { text: 'Lo que dicen nuestros clientes', parent: testimonialsContainer });
+        const testimonialsGrid = createElement('div', { classes: ['testimonials-grid'], parent: testimonialsContainer });
+
+        const testimonialsData = [
+            { text: '“¡Increíble servicio! Transformaron mi jardín en un paraíso. La piscina de acero quedó perfecta y el equipo fue muy profesional.”', author: 'Ana Martínez', role: 'Cliente satisfecha — Sevilla' },
+            { text: '“El césped sintético es exactamente lo que queríamos. Sin mantenimiento y con una sensación increíble bajo los pies. ¡Totalmente recomendable!”', author: 'Carlos Ruiz', role: 'Cliente satisfecho — Málaga' },
+            { text: '“Nos hicieron una piscina de lámina armada totalmente personalizada. El diseño, el acabado y el precio fueron inmejorables.”', author: 'Laura Gómez', role: 'Cliente satisfecha — Córdoba' }
+        ];
+
+        testimonialsData.forEach(tData => {
+            const card = createElement('div', { classes: ['testimonial-card'], parent: testimonialsGrid });
+            const text = createElement('p', { classes: ['testimonial-text'], text: tData.text, parent: card });
+            text.innerHTML = text.innerHTML.replace('"', ''); // Elimina comillas dobles para evitar conflicto con el estilo
+            createElement('div', { classes: ['testimonial-author'], text: tData.author, parent: card });
+            createElement('div', { classes: ['testimonial-role'], text: tData.role, parent: card });
+        });
+
+        // ========== 5. CONTACT SECTION (CONTACTO) ==========
+
+        const contactSection = createElement('section', { classes: ['contact-container'], id: 'contacto', parent: app });
+        createElement('h2', { text: 'Contáctanos', parent: contactSection });
+        const contactInfo = createElement('div', { classes: ['contact-info'], parent: contactSection });
+
+        // Datos de contacto actualizados
+        const contactItemsData = [
+            { icon: 'fa-phone', text: '+34 632 896 398', isLink: false },
+            { icon: 'fa-phone', text: '+34 631 560 409', isLink: false },
+            { icon: 'fa-envelope', text: 'family-pool04@gmail.com', isLink: true, href: 'mailto:family-pool04@gmail.com' },
+            { icon: 'fa-map-marker-alt', text: 'Sevilla, España', isLink: false }
+        ];
+
+        contactItemsData.forEach(itemData => {
+            const item = createElement('div', { classes: ['contact-item'], parent: contactInfo });
+            const icon = createElement('i', { classes: ['fas', itemData.icon], parent: item });
+            if (itemData.isLink) {
+                const link = createElement('a', { text: itemData.text, attributes: { href: itemData.href }, parent: item });
+            } else {
+                createElement('span', { text: itemData.text, parent: item });
+            }
+        });
+
+        // ========== 6. DEVELOPER SECTION (DESARROLLADOR) ==========
+
+        const developerSection = createElement('section', { classes: ['developer-cta-section'], parent: app });
+        const devContainer = createElement('div', { classes: ['container'], parent: developerSection });
+        const devHeader = createElement('div', { classes: ['developer-header'], parent: devContainer });
+        devHeader.innerHTML = 'Desarrollado por <span>[Miguel Angel L.A 👨🏻‍💻]</span>';
+        const devText = createElement('p', { classes: ['developer-text'], parent: devContainer });
+        devText.textContent = '¿Te gustó este proyecto? ¿Necesitas una web profesional, moderna y funcional para tu negocio? ¡Estoy disponible para nuevos proyectos!';
+        const devButtons = createElement('div', { classes: ['developer-buttons'], parent: devContainer });
+
+        // Botones del desarrollador con enlaces actualizados
+        const devButtonsData = [
+            { classes: ['dev-btn', 'linkedin'], href: 'https://www.linkedin.com/in/miguel-angel-lira-acosta-666651382', icon: 'fab fa-linkedin', text: 'LinkedIn' },
+            { classes: ['dev-btn', 'github'], href: 'https://github.com/H-curio', icon: 'fab fa-github', text: 'GitHub' },
+            { classes: ['dev-btn', 'email'], href: 'mailto:liraacostamiguelangel@gmail.com', icon: 'fas fa-envelope', text: 'Contactar' }
+        ];
+
+        devButtonsData.forEach(btnData => {
+            const btn = createElement('a', { classes: btnData.classes, attributes: { href: btnData.href, target: '_blank' }, parent: devButtons });
+            btn.innerHTML = `<i class="${btnData.icon}"></i> ${btnData.text}`;
+        });
+
+        // ========== 7. FINAL CTA SECTION (LLAMADA A LA ACCIÓN FINAL) ==========
+
+        const finalCtaSection = createElement('section', { classes: ['final-cta-section'], parent: app });
+        const finalCtaContainer = createElement('div', { classes: ['container'], parent: finalCtaSection });
+        const ctaRow1 = createElement('div', { classes: ['cta-row'], parent: finalCtaContainer });
+        const ctaText1 = createElement('div', { classes: ['cta-text'], parent: ctaRow1 });
+        ctaText1.innerHTML = '<strong>¿Tienes dudas sobre tu proyecto?</strong><br>¡Escríbeme directamente por WhatsApp! Estoy aquí para asesorarte y darte un presupuesto sin compromiso.';
+        const ctaButton1 = createElement('a', { classes: ['cta-button', 'whatsapp'], text: 'Escríbeme por WhatsApp', attributes: { href: 'https://wa.me/34602638653', target: '_blank' }, parent: ctaRow1 });
+        ctaButton1.innerHTML = '<i class="fab fa-whatsapp"></i> Escríbeme por WhatsApp';
+
+        const ctaRow2 = createElement('div', { classes: ['cta-row'], parent: finalCtaContainer });
+        const ctaText2 = createElement('div', { classes: ['cta-text'], parent: ctaRow2 });
+        ctaText2.innerHTML = '<strong>¿Te gustó este diseño?</strong><br>Este proyecto es un regalo de prueba. Si quieres una web profesional, moderna y a tu medida para tu negocio, visita mi portafolio.';
+        const ctaButton2 = createElement('a', { classes: ['cta-button', 'portfolio'], text: 'Ver mi Portafolio', attributes: { href: 'https://h-curio.github.io/', target: '_blank' }, parent: ctaRow2 });
+        ctaButton2.innerHTML = '<i class="fas fa-globe"></i> Ver mi Portafolio';
+
+        // ========== 8. FOOTER (PIE DE PÁGINA) ==========
+
+        const footer = createElement('footer', { parent: app });
+        const footerContent = createElement('div', { classes: ['footer-content'], parent: footer });
+        const footerLinks = createElement('div', { classes: ['footer-links'], parent: footerContent });
+        const footerLinksData = [
+            { href: '#inicio', text: 'Inicio' },
+            { href: '#servicios', text: 'Servicios' },
+            { href: '#reseñas', text: 'Reseñas' },
+            { href: '#contacto', text: 'Contacto' }
+        ];
+
+        footerLinksData.forEach(linkData => {
+            createElement('a', { classes: ['footer-link'], text: linkData.text, attributes: { href: linkData.href }, parent: footerLinks });
+        });
+
+        const copyright = createElement('div', { classes: ['footer-copyright'], text: '© 2025  H-curio. Todos los derechos reservados.', parent: footerContent });
+
+        // ========== 9. WHATSAPP FLOATING BUTTON (BOTÓN FLotante) ==========
+
+        const whatsappFloat = createElement('a', { classes: ['whatsapp-float'], attributes: { href: 'https://wa.me/34602638653', target: '_blank', 'aria-label': 'Contactar por WhatsApp' }, parent: app });
+        whatsappFloat.innerHTML = '<i class="fab fa-whatsapp"></i>';
+
+        // ========== APLICACIÓN DE ESTILOS DINÁMICOS A CADA COMPONENTE ==========
+
+        // Aplicamos estilos específicos a cada componente usando JavaScript
+        nav.style.cssText = `
+            position: fixed; top: 0; left: 0; width: 100%; background: var(--dark); color: var(--white);
+            padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        `;
+        navLogo.style.fontWeight = 'bold';
+        navLogo.style.letterSpacing = '0.5px';
+        navLinks.style.display = 'flex';
+        navLinks.style.gap = '1.5rem';
+        menuToggle.style.display = 'none';
+        menuToggle.style.flexDirection = 'column';
+        menuToggle.style.cursor = 'pointer';
+        menuToggle.querySelectorAll('div').forEach(div => {
+            div.style.width = '25px';
+            div.style.height = '3px';
+            div.style.background = 'var(--white)';
+            div.style.margin = '3px';
+            div.style.transition = 'var(--transition)';
+        });
+
+        hero.style.cssText = `
+            position: relative; height: 500px; overflow: hidden; background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--white); text-align: center; display: flex; align-items: center; justify-content: center; width: 100%;
+            margin-top: 70px; /* Ajuste para el nav fijo */
+        `;
+        heroSlider.style.cssText = 'position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; transition: transform 0.5s ease-in-out;';
+        const heroSlides = document.querySelectorAll('.hero-slide');
+        heroSlides.forEach(slide => {
+            slide.style.cssText = 'position: relative; width: 100%; height: 100%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background-size: cover; background-position: center;';
+            slide.innerHTML += '<div style="content: \'\'; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.4);"></div>';
+        });
+        const heroContent = document.querySelectorAll('.hero-content');
+        heroContent.forEach(content => {
+            content.style.cssText = 'z-index: 2; text-align: center; padding: 2rem; max-width: 700px; animation: fadeInUp 1s ease-out;';
+        });
+        const heroTitle = document.querySelectorAll('.hero-title');
+        heroTitle.forEach(title => {
+            title.style.cssText = 'font-size: 2.5rem; margin-bottom: 1rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);';
+        });
+        const heroSubtitle = document.querySelectorAll('.hero-subtitle');
+        heroSubtitle.forEach(sub => {
+            sub.style.cssText = 'font-size: 1.2rem; max-width: 600px; margin: 0 auto 1rem; font-weight: 300;';
+        });
+        sliderDots.style.cssText = 'position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px;';
+        const dots = Array.from({ length: slidesData.length }, () => {
+            const dot = createElement('div', { classes: ['slider-dot'] });
+            dot.style.cssText = 'width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.5); cursor: pointer; transition: var(--transition);';
+            sliderDots.appendChild(dot);
+            return dot;
+        });
+        dots[0].classList.add('active');
+        sliderPrev.style.cssText = 'position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.3); color: var(--white); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); z-index: 3; left: 20px;';
+        sliderNext.style.cssText = 'position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255, 255, 255, 0.3); color: var(--white); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); z-index: 3; right: 20px;';
+
+        const mainContent = document.querySelector('.main-content');
+        mainContent.style.cssText = 'display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 4rem 0; width: 100%; max-width: 1200px; justify-content: center;';
+
+        const leftCol = document.querySelector('.left-column');
+        leftCol.style.cssText = 'background: var(--white); padding: 2rem; border-radius: var(--border-radius); box-shadow: var(--shadow); width: 100%; display: flex; flex-direction: column; justify-content: center;';
+
+        const sectionTitle = document.querySelector('.section-title');
+        sectionTitle.style.cssText = 'text-align: center; margin: 2rem 0 1.5rem; font-size: 1.8rem; position: relative; font-weight: 600; color: var(--dark);';
+        sectionTitle.innerHTML += '<div style="content: \'\'; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); width: 60px; height: 3px; background: var(--accent); border-radius: 2px;"></div>';
+
+        const welcomeSectionEl = document.querySelector('.welcome-section');
+        welcomeSectionEl.style.cssText = 'text-align: center; padding: 1.5rem; margin-bottom: 2rem;';
+        const welcomeTitle = welcomeSectionEl.querySelector('h3');
+        welcomeTitle.style.cssText = 'font-size: 1.4rem; margin-bottom: 1rem; color: var(--primary); font-weight: 600;';
+        const welcomeText = welcomeSectionEl.querySelector('p');
+        welcomeText.style.cssText = 'font-size: 1rem; color: var(--gray); line-height: 1.7;';
+
+        const processStepsEl = document.querySelector('.process-steps');
+        processStepsEl.style.cssText = 'display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 1.5rem;';
+        const processStepsItems = document.querySelectorAll('.process-step');
+        processStepsItems.forEach(step => {
+            step.style.cssText = 'background: var(--primary); color: var(--white); padding: 1rem; border-radius: var(--border-radius-sm); text-align: center; width: 200px; transition: var(--transition); box-shadow: var(--shadow); cursor: pointer;';
+        });
+
+        const serviceCards = document.querySelectorAll('.service-card');
+        serviceCards.forEach(card => {
+            card.style.cssText = 'background: var(--white); border-radius: var(--border-radius); overflow: hidden; box-shadow: var(--shadow); transition: var(--transition); cursor: pointer;';
+        });
+
+        const serviceImages = document.querySelectorAll('.service-image-placeholder');
+        serviceImages.forEach(img => {
+            img.style.cssText = 'height: 200px; background: var(--gray-light); display: flex; align-items: center; justify-content: center; color: var(--gray); font-size: 0.9rem; text-align: center; padding: 0 1rem; position: relative; overflow: hidden;';
+        });
+        const serviceImgs = document.querySelectorAll('.service-image-placeholder img');
+        serviceImgs.forEach(img => {
+            img.style.cssText = 'width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;';
+        });
+
+        const serviceContents = document.querySelectorAll('.service-content');
+        serviceContents.forEach(content => {
+            content.style.cssText = 'padding: 1.5rem;';
+        });
+        serviceContents.forEach(content => {
+            const title = content.querySelector('h3');
+            title.style.cssText = 'font-size: 1.4rem; margin-bottom: 1rem; color: var(--primary); font-weight: 600;';
+            const ul = content.querySelector('ul');
+            ul.style.cssText = 'list-style: none; margin-bottom: 1.5rem;';
+            const lis = ul.querySelectorAll('li');
+            lis.forEach(li => {
+                li.style.cssText = 'margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;';
+                li.innerHTML = `<span style="color: var(--secondary); font-weight: bold;">✓</span> ${li.textContent}`;
+            });
+        });
+
+        const testimonialsSec = document.querySelector('.testimonials-section');
+        testimonialsSec.style.cssText = 'background: var(--gray-light); padding: 4rem 0; border-top: 1px solid #e9ecef; margin-top: 2rem; width: 100%;';
+        const testimonialsTitle = testimonialsSec.querySelector('h2');
+        testimonialsTitle.style.cssText = 'text-align: center; font-size: 2rem; color: var(--dark); margin-bottom: 2rem; font-weight: 600;';
+        const testimonialsGridEl = document.querySelector('.testimonials-grid');
+        testimonialsGridEl.style.cssText = 'display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; justify-content: center; max-width: 1200px; margin: 0 auto;';
+
+        const testimonialCards = document.querySelectorAll('.testimonial-card');
+        testimonialCards.forEach(card => {
+            card.style.cssText = 'background: var(--white); border-radius: var(--border-radius); padding: 1.5rem; box-shadow: var(--shadow); transition: var(--transition); position: relative; overflow: hidden;';
+            card.innerHTML = `<div style="content: '&quot;'; position: absolute; top: 10px; left: 10px; font-size: 4rem; color: rgba(0, 180, 216, 0.1); z-index: 1; font-family: Georgia, serif; line-height: 1;"></div>` + card.innerHTML;
+        });
+        const testimonialTexts = document.querySelectorAll('.testimonial-text');
+        testimonialTexts.forEach(text => {
+            text.style.cssText = 'font-style: italic; color: var(--gray); margin-bottom: 1rem; line-height: 1.7; position: relative; z-index: 2;';
+        });
+        const testimonialAuthors = document.querySelectorAll('.testimonial-author');
+        testimonialAuthors.forEach(author => {
+            author.style.cssText = 'font-weight: bold; color: var(--primary); font-size: 1rem;';
+        });
+        const testimonialRoles = document.querySelectorAll('.testimonial-role');
+        testimonialRoles.forEach(role => {
+            role.style.cssText = 'font-size: 0.9rem; color: var(--gray);';
+        });
+
+        const contactContainer = document.querySelector('.contact-container');
+        contactContainer.style.cssText = 'background: var(--dark); color: var(--white); padding: 4rem 2rem; text-align: center; width: 100%; margin-top: 2rem;';
+        const contactTitle = contactContainer.querySelector('h2');
+        contactTitle.style.cssText = 'font-size: 2rem; margin-bottom: 2rem; color: var(--white); font-weight: 600;';
+        const contactInfoEl = document.querySelector('.contact-info');
+        contactInfoEl.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 2rem; max-width: 600px; margin: 0 auto;';
+
+        const contactItems = document.querySelectorAll('.contact-item');
+        contactItems.forEach(item => {
+            item.style.cssText = 'display: flex; align-items: center; gap: 1rem; font-size: 1rem; transition: var(--transition);';
+            const icon = item.querySelector('i');
+            icon.style.cssText = 'font-size: 1.5rem; color: var(--secondary);';
+            const spanOrA = item.querySelector('span, a');
+            if (spanOrA) {
+                spanOrA.style.cssText = 'color: var(--white);';
+                if (spanOrA.tagName === 'A') {
+                    spanOrA.style.textDecoration = 'none';
+                    spanOrA.addEventListener('mouseenter', () => spanOrA.style.textDecoration = 'underline');
+                    spanOrA.addEventListener('mouseleave', () => spanOrA.style.textDecoration = 'none');
+                }
+            }
+        });
+
+        const devSection = document.querySelector('.developer-cta-section');
+        devSection.style.cssText = 'background: var(--gray-light); padding: 2rem 0; border-top: 1px solid #e9ecef; margin-top: 2rem; width: 100%; text-align: center;';
+        const devContainerEl = devSection.querySelector('.container');
+        devContainerEl.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 1rem;';
+        const devHeaderEl = devSection.querySelector('.developer-header');
+        devHeaderEl.style.cssText = 'display: flex; align-items: center; gap: 1rem; font-size: 0.9rem; color: var(--dark); font-weight: bold;';
+        devHeaderEl.querySelector('span').style.cssText = 'color: var(--primary); font-size: 0.95rem;';
+        const devTextEl = devSection.querySelector('.developer-text');
+        devTextEl.style.cssText = 'font-size: 0.85rem; max-width: 500px; color: var(--gray); margin: 0.5rem 0;';
+        const devButtonsEl = devSection.querySelector('.developer-buttons');
+        devButtonsEl.style.cssText = 'display: flex; gap: 0.8rem; flex-wrap: wrap; justify-content: center;';
+
+        const finalCtaSec = document.querySelector('.final-cta-section');
+        finalCtaSec.style.cssText = 'background: var(--gray-light); padding: 2rem 0; border-top: 1px solid #e9ecef; margin-top: 1rem; width: 100%; text-align: center;';
+        const finalCtaContainerEl = finalCtaSec.querySelector('.container');
+        finalCtaContainerEl.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 1.5rem;';
+        const ctaRows = document.querySelectorAll('.cta-row');
+        ctaRows.forEach(row => {
+            row.style.cssText = 'display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; width: 100%; max-width: 800px; margin: 0 auto;';
+        });
+        const ctaTexts = document.querySelectorAll('.cta-text');
+        ctaTexts.forEach(text => {
+            text.style.cssText = 'font-size: 0.85rem; color: var(--gray); text-align: center; max-width: 400px; margin: 0;';
+        });
+        const ctaButtons = document.querySelectorAll('.cta-button');
+        ctaButtons.forEach(btn => {
+            btn.style.cssText = 'display: inline-flex; align-items: center; gap: 0.5rem; background: var(--secondary); color: white; text-decoration: none; font-weight: bold; padding: 0.6rem 1rem; border-radius: 30px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3); transition: var(--transition); font-size: 0.85rem;';
+        });
+        ctaButtons[1].style.background = 'var(--primary)'; // Portafolio button
+
+        footer.style.cssText = 'background: var(--dark); color: var(--white); padding: 2rem 0; width: 100%; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.1);';
+        const footerContentEl = document.querySelector('.footer-content');
+        footerContentEl.style.cssText = 'display: flex; flex-direction: column; align-items: center; gap: 1rem;';
+        const footerLinksEl = document.querySelector('.footer-links');
+        footerLinksEl.style.cssText = 'display: flex; gap: 1.5rem; margin-top: 1rem;';
+        const footerLinkItems = document.querySelectorAll('.footer-link');
+        footerLinkItems.forEach(link => {
+            link.style.cssText = 'color: var(--white); text-decoration: none; transition: var(--transition);';
+        });
+        const footerCopyright = document.querySelector('.footer-copyright');
+        footerCopyright.style.cssText = 'font-size: 0.9rem; color: rgba(255, 255, 255, 0.7); margin-top: 1rem;';
+
+        const whatsappFloatEl = document.querySelector('.whatsapp-float');
+        whatsappFloatEl.style.cssText = 'position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; background: var(--secondary); color: var(--white); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); z-index: 1000; text-decoration: none; animation: pulse 2s infinite; transition: var(--transition);';
+        whatsappFloatEl.innerHTML = '<i class="fab fa-whatsapp"></i>';
+
+        // ========== FUNCIONALIDADES JS ==========
+
+        // 1. Slider de Hero
+        let currentSlide = 0;
+        const goToSlide = (index) => {
+            currentSlide = index;
+            heroSlider.style.transform = `translateX(-${currentSlide * 100}%)`;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
+        };
+
+        const nextSlide = () => {
+            currentSlide = (currentSlide + 1) % slidesData.length;
+            goToSlide(currentSlide);
+        };
+
+        const prevSlide = () => {
+            currentSlide = (currentSlide - 1 + slidesData.length) % slidesData.length;
+            goToSlide(currentSlide);
+        };
+
+        dots.forEach((dot, index) => dot.addEventListener('click', () => goToSlide(index)));
+        sliderNext.addEventListener('click', nextSlide);
+        sliderPrev.addEventListener('click', prevSlide);
+        setInterval(nextSlide, 5000);
+
+        // 2. Menú Hamburguesa
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            navLinks.classList.toggle('active');
+        });
+
+        // 3. Scroll Suave
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                window.scrollTo({
+                    top: targetElement.offsetTop - 70,
+                    behavior: 'smooth'
+                });
+                if (navLinks.classList.contains('active')) {
+                    navLinks.classList.remove('active');
+                    menuToggle.classList.remove('active');
+                }
+            });
+        });
+
+        // 4. Animaciones al Scroll
+        const animateElements = document.querySelectorAll('.animate-on-scroll');
+        const checkIfInView = () => {
+            animateElements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.classList.add('visible');
+                }
+            });
+        };
+        window.addEventListener('scroll', checkIfInView);
+        checkIfInView();
+
+        // 5. Efectos Hover en Tarjetas de Servicio
+        const serviceCardsEl = document.querySelectorAll('.service-card');
+        serviceCardsEl.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.transform = 'translateY(-10px)';
+                card.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.15)';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'translateY(0)';
+                card.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.08)';
+            });
+        });
+
+        // 6. Efectos Hover en Botones de Desarrollador
+        const devButtonsList = document.querySelectorAll('.dev-btn');
+        devButtonsList.forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.transform = 'translateY(-2px)';
+                btn.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.2)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translateY(0)';
+                btn.style.boxShadow = 'none';
+            });
+        });
+
+        // 7. Efectos Hover en Botones de CTA Final
+        const finalCtaButtons = document.querySelectorAll('.final-cta-section .cta-button');
+        finalCtaButtons.forEach(btn => {
+            btn.addEventListener('mouseenter', () => {
+                btn.style.transform = 'translateY(-2px)';
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translateY(0)';
+            });
+        });
+
+        // ========== RESPONSIVE ==========
+
+        const handleResize = () => {
+            if (window.innerWidth <= 768) {
+                menuToggle.style.display = 'flex';
+                navLinks.style.top = '70px';
+            } else {
+                menuToggle.style.display = 'none';
+                navLinks.classList.remove('active');
+                menuToggle.classList.remove('active');
+                navLinks.style.transform = 'translateY(0)';
+            }
+        };
+
+        window.addEventListener('resize', handleResize);
+        handleResize(); // Ejecutar al cargar
+
+    </script>
+</body>
+
+</html>
