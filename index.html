@@ -13,19 +13,17 @@
 
 <body>
 
-    <!-- Contenedor principal donde inyectaremos toda la página -->
+
     <div id="app"></div>
 
     <script>
-        // ========== CONFIGURACIÓN INICIAL Y VARIABLES GLOBALES ==========
 
-        // Definimos variables CSS como un objeto para reutilizar colores y estilos
         const cssVars = {
-            '--primary': '#00b4d8',      // Azul claro (para botones principales)
-            '--secondary': '#00c853',     // Verde (para WhatsApp)
-            '--accent': '#ff9f1c',         // Naranja (para subrayados)
-            '--dark': '#1e3a8a',           // Azul oscuro (para fondo de header y footer)
-            '--light': '#f0f9ff',          // Azul muy claro (fondo general)
+            '--primary': '#00b4d8',      
+            '--secondary': '#00c853',     
+            '--accent': '#ff9f1c',        
+            '--dark': '#1e3a8a',          
+            '--light': '#f0f9ff',          
             '--white': '#ffffff',
             '--gray-light': '#f8f9fa',
             '--gray': '#6c757d',
@@ -36,14 +34,7 @@
             '--border-radius-sm': '8px',
         };
 
-        // ========== FUNCIONES DE UTILIDAD PARA CREAR ELEMENTOS ==========
 
-        /**
-         * Función auxiliar para crear elementos HTML de forma dinámica.
-         * @param {string} tag - Etiqueta HTML (ej. 'div', 'a', 'h1').
-         * @param {Object} options - Opciones para configurar el elemento.
-         * @returns {HTMLElement} - Elemento creado.
-         */
         function createElement(tag, options = {}) {
             const element = document.createElement(tag);
             if (options.classes) element.classList.add(...options.classes);
@@ -59,9 +50,6 @@
             return element;
         }
 
-        // ========== CREACIÓN DEL ESTILO GLOBAL (CSS DINÁMICO) ==========
-
-        // Creamos una etiqueta <style> y le añadimos los estilos base
         const style = document.createElement('style');
         let cssString = `
             :root { `;
@@ -81,24 +69,19 @@
         style.textContent = cssString;
         document.head.appendChild(style);
 
-        // ========== CREACIÓN DINÁMICA DE LA PÁGINA ==========
 
-        // Contenedor principal
         const app = document.getElementById('app');
 
-        // ========== 1. ENCABEZADO (NAVIGATION BAR) ==========
 
-        // Creamos el nav (barra de navegación fija en la parte superior)
         const nav = createElement('nav', { classes: ['nav'], parent: app });
         const navLogo = createElement('div', { classes: ['nav-logo'], text: 'Family - Pool', parent: nav });
 
-        // Botón de menú hamburguesa (visible solo en móvil)
         const menuToggle = createElement('div', { classes: ['menu-toggle'], parent: nav });
         for (let i = 0; i < 3; i++) {
-            createElement('div', { parent: menuToggle }); // Tres líneas del menú
+            createElement('div', { parent: menuToggle }); 
         }
 
-        // Enlaces de navegación
+   
         const navLinks = createElement('div', { classes: ['nav-links'], parent: nav });
         const linksData = [
             { href: '#inicio', text: 'Inicio' },
@@ -116,7 +99,7 @@
             navLinks.appendChild(link);
         });
 
-        // ========== 2. HERO SECTION (BANNER CON PASARELA DE IMÁGENES) ==========
+
 
         const hero = createElement('header', { classes: ['hero'], id: 'inicio', parent: app });
         const heroSlider = createElement('div', { classes: ['hero-slider'], id: 'heroSlider', parent: hero });
@@ -225,7 +208,7 @@
         const contactItemsData = [
             { icon: 'fa-phone', text: '+34 632 896 398', isLink: false },
             { icon: 'fa-phone', text: '+34 631 560 409', isLink: false },
-            { icon: 'fa-envelope', text: 'family-pool04@gmail.com', isLink: true, href: 'mailto:family-pool04@gmail.com' },
+            { icon: 'fa-envelope', text: 'www.family-pool04@gmail.com', isLink: true, href: 'mailto:www.family-pool04@gmail.com' }, // Corregido aquí
             { icon: 'fa-map-marker-alt', text: 'Sevilla, España', isLink: false }
         ];
 
@@ -268,7 +251,7 @@
         const ctaRow1 = createElement('div', { classes: ['cta-row'], parent: finalCtaContainer });
         const ctaText1 = createElement('div', { classes: ['cta-text'], parent: ctaRow1 });
         ctaText1.innerHTML = '<strong>¿Tienes dudas sobre tu proyecto?</strong><br>¡Escríbeme directamente por WhatsApp! Estoy aquí para asesorarte y darte un presupuesto sin compromiso.';
-        const ctaButton1 = createElement('a', { classes: ['cta-button', 'whatsapp'], text: 'Escríbeme por WhatsApp', attributes: { href: 'https://wa.me/34602638653', target: '_blank' }, parent: ctaRow1 });
+        const ctaButton1 = createElement('a', { classes: ['cta-button', 'whatsapp'], text: 'Escríbeme por WhatsApp', attributes: { href: 'https://wa.me/34602638653', target: '_blank' }, parent: ctaRow1 }); // WhatsApp del desarrollador
         ctaButton1.innerHTML = '<i class="fab fa-whatsapp"></i> Escríbeme por WhatsApp';
 
         const ctaRow2 = createElement('div', { classes: ['cta-row'], parent: finalCtaContainer });
@@ -297,7 +280,7 @@
 
         // ========== 9. WHATSAPP FLOATING BUTTON (BOTÓN FLotante) ==========
 
-        const whatsappFloat = createElement('a', { classes: ['whatsapp-float'], attributes: { href: 'https://wa.me/34602638653', target: '_blank', 'aria-label': 'Contactar por WhatsApp' }, parent: app });
+        const whatsappFloat = createElement('a', { classes: ['whatsapp-float'], attributes: { href: 'https://wa.me/34631560409', target: '_blank', 'aria-label': 'Contactar por WhatsApp' }, parent: app }); // Corregido aquí: WhatsApp de la empresa
         whatsappFloat.innerHTML = '<i class="fab fa-whatsapp"></i>';
 
         // ========== APLICACIÓN DE ESTILOS DINÁMICOS A CADA COMPONENTE ==========
@@ -623,5 +606,6 @@
 
     </script>
 </body>
+
 
 </html>
